@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clashiq.dev/contracts/schemas/issue-sync.json",
+  "title": "IssueSyncPayload",
+  "description": "Write-back contract W5. One ACC issue per cluster. Idempotency is mandatory.",
+  "type": "object",
+  "required": ["idempotency_key", "cluster_id", "direction", "title"],
+  "properties": {
+    "idempotency_key": {"type": "string", "description": "= cluster_id; server must reject duplicate pushes with this key"},
+    "cluster_id": {"type": "string", "format": "uuid"},
+    "direction": {"enum": ["push", "pull"]},
+    "title": {"type": "string", "maxLength": 250, "description": "e.g. [MEPC/STRC] Duct vs beam - Level 3 corridor (14 clashes)"},
+    "description_md": {"type": "string", "description": "cluster summary + triage draft; imperial units"},
+    "status": {"enum": ["draft", "active", "resolved", "closed"]},
+    "priority": {"enum": ["low", "medium", "high", "critical"]},
+    "assigned_to": {"type": "string", "description": "ACC user id, optional"},
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "clashiq_cluster_id": {"type": "string"},
+        "source": {"const": "clashiq"}
+      }
+    },
+    "viewpoint": {
+      "type": "object",
+      "description": "APS Viewer viewpoint of representative element pair",
+      "properties": {
+        "fragment_urn": {"type": "string"},
+        "viewpoint_urn": {"type": "string"}
+      }
+    }
+  }
+}

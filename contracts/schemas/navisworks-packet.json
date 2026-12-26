@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clashiq.dev/contracts/schemas/navisworks-packet.json",
+  "title": "NavisworksPacket",
+  "description": "Self-contained handoff: ClashIQ cluster -> Navisworks verification session. The only contract shared between services/ and navisworks/.",
+  "type": "object",
+  "required": ["packet_id", "cluster_id", "created_at", "nwd"],
+  "properties": {
+    "packet_id": {"type": "string", "format": "uuid"},
+    "cluster_id": {"type": "string", "format": "uuid"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "clashiq_version": {"type": "string"},
+    "nwd": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": {"type": "string", "description": "relative path to bundled NWD containing exactly the clustered elements"},
+        "source_urns": {"type": "array", "items": {"type": "string"}, "description": "ACC document urns the NWD was built from"}
+      }
+    },
+    "selection": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["document_urn", "db_ids"],
+        "properties": {
+          "document_urn": {"type": "string"},
+          "db_ids": {"type": "array", "items": {"type": "integer"}}
+        }
+      }
+    },
+    "clash_test_config": {
+      "type": "object",
+      "description": "Clash Detective settings the bridge should apply",
+      "properties": {
+        "test_type": {"enum": ["hard", "soft", "clearance"]},
+        "tolerance_m": {"type": "number"},
+        "check_clearance_m": {"type": "number"},
+        "select": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "instructions": {"type": "string", "description": "human-readable brief for the coordinator"},
+    "expected_outcome": {
+      "type": "object",
+      "properties": {
+        "verdict": {"enum": ["confirm", "refute", "tolerated"]},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

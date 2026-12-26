@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.nwd binary
+*.nwc binary
+*.nwf binary
+*.ply binary
+*.e57 binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.pbix binary

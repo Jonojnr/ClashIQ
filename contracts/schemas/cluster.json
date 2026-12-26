@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clashiq.dev/contracts/schemas/cluster.json",
+  "title": "ClashCluster",
+  "description": "Grouped clashes treated as one coordination issue.",
+  "type": "object",
+  "required": ["cluster_id", "project_id", "record_ids", "representative", "classification", "severity"],
+  "properties": {
+    "cluster_id": {"type": "string", "format": "uuid"},
+    "project_id": {"type": "string"},
+    "record_ids": {"type": "array", "items": {"type": "string", "format": "uuid"}, "minItems": 1},
+    "representative": {"type": "string", "format": "uuid", "description": "record id used for viewpoints and issue text"},
+    "centroid": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "classification": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["hard", "soft", "clearance"]},
+        "rule_id": {"type": "string", "description": "ruleset rule that fired, if any"},
+        "rule_rationale": {"type": "string"}
+      }
+    },
+    "severity": {
+      "type": "object",
+      "required": ["score", "band"],
+      "properties": {
+        "score": {"type": "number", "minimum": 0, "maximum": 10},
+        "band": {"enum": ["low", "medium", "high", "critical"]},
+        "factors": {"type": "array", "items": {"type": "string"}, "description": "e.g. structural_member, egress_path, count, depth"}
+      }
+    },
+    "triage": {
+      "type": "object",
+      "description": "LLM output; must validate here or be discarded",
+      "properties": {
+        "root_cause": {"type": "string"},
+        "priority": {"enum": ["p1", "p2", "p3", "p4"]},
+        "draft_resolution": {"type": "string"},
+        "model": {"type": "string", "description": "model id that produced this"},
+        "generated_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "issue_sync": {
+      "type": "object",
+      "properties": {
+        "acc_issue_guid": {"type": "string"},
+        "last_synced_at": {"type": "string", "format": "date-time"},
+        "status": {"enum": ["not_synced", "pushed", "in_sync", "conflict"]}
+      }
+    }
+  }
+}

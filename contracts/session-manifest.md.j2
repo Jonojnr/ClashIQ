@@ -1,0 +1,48 @@
+# Session manifest — package {{ package_id }} ({{ package_name }})
+
+> Build rule: render this template with only the sections marked for the
+> package. Estimated context must stay under 262K tokens; target <=160K.
+> If over, split the package — do not trim contracts.
+
+## 1. Standing context (every session)
+- CLAUDE.md
+- contracts/WORKLOG.md (entries for this package + last 3 entries overall)
+- Relevant ADR(s): {% if package_id in ['W1'] %}0001, 0002{% elif package_id in ['W7'] %}0001, 0002{% elif package_id in ['W8'] %}0003{% else %}0002{% endif %}
+
+## 2. Contracts this package must satisfy (load fully)
+{% if package_id == 'W1' %}- schemas/clash-record.json
+{% elif package_id == 'W2' %}- schemas/clash-record.json, schemas/cluster.json (clustering fields)
+{% elif package_id == 'W3' %}- schemas/ruleset.json, schemas/cluster.json (classification)
+{% elif package_id == 'W4' %}- schemas/cluster.json (triage fragment), GBNF grammar for triage output
+{% elif package_id == 'W5' %}- schemas/issue-sync.json, schemas/cluster.json (issue_sync)
+{% elif package_id == 'W6' %}- read-only view DDL (store/views.sql)
+{% elif package_id == 'W7' %}- schemas/navisworks-packet.json
+{% else %}- compose.yaml, secrets.example.env
+{% endif %}
+
+## 3. Owned files (this package writes only these)
+{% if package_id == 'W1' %}- services/ingest/**
+{% elif package_id == 'W2' %}- services/store/clustering/**
+{% elif package_id == 'W3' %}- services/rules/**
+{% elif package_id == 'W4' %}- services/triage/**
+{% elif package_id == 'W5' %}- services/issues/**
+{% elif package_id == 'W6' %}- dashboards/**
+{% elif package_id == 'W7' %}- navisworks/**
+{% else %}- ops/**
+{% endif %}
+
+## 4. Interface stubs of adjacent modules (read signatures only, no bodies)
+{% if package_id == 'W1' %}- store/records.py: insert_records(records: list[ClashRecord]) -> InsertResult
+{% elif package_id == 'W4' %}- triage client: POST {LLM_BASE_URL}/chat/completions, grammar-constrained
+{% else %}- (list as built)
+{% endif %}
+
+## 5. Fixtures (run, don't read, unless changing them)
+- tests/fixtures/golden_clashes/*.json
+- tests/fixtures/golden_clusters/*.json
+
+## 6. Definition of done
+- [ ] pytest green including fixture tests
+- [ ] schemas unchanged, or ADR amendment committed
+- [ ] WORKLOG.md updated: what changed, decisions, open questions for next session
+- [ ] manifest rebuilt for the NEXT package still under ceiling

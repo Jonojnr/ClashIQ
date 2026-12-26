@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clashiq.dev/contracts/schemas/clash-record.json",
+  "title": "ClashRecord",
+  "description": "Normalized clash fact. Immutable; status changes are separate events.",
+  "type": "object",
+  "required": ["id", "project_id", "test_id", "source", "fingerprint", "elements", "geometry", "first_seen"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "project_id": {"type": "string", "description": "ACC project GUID"},
+    "test_id": {"type": "string", "description": "MC clash test id"},
+    "test_name": {"type": "string"},
+    "source": {"enum": ["forma_mc", "navisworks"]},
+    "fingerprint": {"type": "string", "description": "sha256 of sorted dbId pair + location rounded to 0.05 m; ingest idempotency key"},
+    "mc_status": {"enum": ["active", "viewed", "approved", "closed", "duplicated", "external"]},
+    "elements": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["document_urn", "db_id", "discipline"],
+        "properties": {
+          "document_urn": {"type": "string"},
+          "model_name": {"type": "string"},
+          "db_id": {"type": "integer"},
+          "category": {"type": "string", "description": "Revit category or IFC class"},
+          "discipline": {"type": "string", "description": "ARCH, STRC, MEPC, FIRE, EQUI, OTHER..."},
+          "element_name": {"type": "string"}
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["location", "distance_m"],
+      "properties": {
+        "location": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3, "description": "[x,y,z] metres, shared coordinates"},
+        "distance_m": {"type": "number", "minimum": 0, "description": "penetration or clearance distance"},
+        "volume_m3": {"type": "number", "minimum": 0}
+      }
+    },
+    "first_seen": {"type": "string", "format": "date-time"},
+    "last_seen": {"type": "string", "format": "date-time"},
+    "resolution": {"type": "object", "properties": {
+      "verified_by": {"enum": ["none", "clashiq_rules", "navisworks", "human"]},
+      "verified_at": {"type": "string", "format": "date-time"},
+      "notes": {"type": "string"}
+    }}
+  }
+}

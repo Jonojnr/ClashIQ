@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clashiq.dev/contracts/schemas/ruleset.json",
+  "title": "Ruleset",
+  "description": "Declarative coordination rules (YAML instance of this shape). Deterministic; no LLM.",
+  "type": "object",
+  "required": ["version", "rules"],
+  "properties": {
+    "version": {"type": "string"},
+    "default_clearance_m": {"type": "number", "minimum": 0},
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "when", "then"],
+        "properties": {
+          "id": {"type": "string", "description": "stable, e.g. R-MEPC-ARCH-001"},
+          "kind": {"enum": ["hard", "soft", "clearance"]},
+          "when": {
+            "type": "object",
+            "required": ["disciplines"],
+            "properties": {
+              "disciplines": {"type": "array", "items": {"type": "string"}, "minItems": 2},
+              "categories_a": {"type": "array", "items": {"type": "string"}},
+              "categories_b": {"type": "array", "items": {"type": "string"}},
+              "max_distance_m": {"type": "number"},
+              "near": {"type": "string", "description": "semantic tag e.g. structural_member, egress_corridor"}
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": ["severity_band"],
+            "properties": {
+              "severity_band": {"enum": ["low", "medium", "high", "critical"]},
+              "severity_offset": {"type": "number", "minimum": 0, "maximum": 10},
+              "exempt": {"type": "boolean", "description": "true = suppress as known/tolerated"},
+              "note": {"type": "string", "description": "imperial-friendly text, e.g. maintain 12 in clearance"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
